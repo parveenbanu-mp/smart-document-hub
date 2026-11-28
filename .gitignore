@@ -1,0 +1,10 @@
+node_modules/
+.env
+.DS_Store
+.env.*
+*.db
+*.sqlite
+*.sqlite3
+private-uploads/
+uploads/
+supabase-ca.crt

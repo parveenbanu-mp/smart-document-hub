@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Smart Document</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f3f5f9;
+      color: #222;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+    }
+
+    .panel {
+      background: white;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+      margin-bottom: 20px;
+    }
+
+    h1, h2 {
+      color: #1d3557;
+    }
+
+    input, select, button {
+      padding: 11px;
+      margin: 7px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+
+    input {
+      width: 100%;
+    }
+
+    button {
+      background: #1d70d6;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #1557a8;
+    }
+
+    .logout {
+      background: #dc3545;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background: #eaf0f8;
+    }
+
+    #loginMessage {
+      color: #dc3545;
+    }
+
+
+.stats-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.stat-card {
+  background: #eaf2ff;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.stat-card h3 {
+  font-size: 15px;
+  color: #555;
+}
+
+.stat-card p {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1d70d6;
+  margin: 10px 0;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.pagination button {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #1d70d6;
+  color: white;
+  cursor: pointer;
+}
+
+.pagination button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+#pageInfo {
+  font-weight: bold;
+}
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <!-- ADMIN LOGIN -->
+    <div id="loginSection" class="panel">
+      <h1>Smart Document Admin Login</h1>
+
+      <form id="adminLoginForm">
+        <input
+          type="password"
+          id="adminPassword"
+          placeholder="Enter admin password"
+          required
+        >
+
+        <button type="submit">Login</button>
+      </form>
+
+      <p id="loginMessage"></p>
+    </div>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="dashboardSection" class="hidden">
+
+
+<!-- DASHBOARD STATISTICS -->
+<div class="panel">
+  <h2>Dashboard Overview</h2>
+
+  <div class="stats-container">
+
+    <div class="stat-card">
+      <h3>Total Requests</h3>
+      <p id="totalRequests">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Pending</h3>
+      <p id="pendingRequests">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>In Progress</h3>
+      <p id="inProgressRequests">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Completed</h3>
+      <p id="completedRequests">0</p>
+    </div>
+
+    <div class="stat-card">
+      <h3>Total Successful Payments</h3>
+      <p id="totalPayments">₹0</p>
+    </div>
+
+  </div>
+</div>
+
+
+      <div class="panel">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome to Smart Document Administration.</p>
+        <button id="logoutButton" class="logout">Logout</button>
+      </div>
+
+      <!-- TYPING REQUESTS -->
+      <div class="panel">
+        <h2>Customer Typing Requests</h2>
+<div class="request-filters">
+
+  <input
+    type="text"
+    id="requestSearch"
+    placeholder="Search by customer name, email, or service..."
+  >
+
+  <select id="statusFilter">
+    <option value="all">All Statuses</option>
+    <option value="Submitted">Submitted</option>
+    <option value="Pending">Pending</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Completed">Completed</option>
+  </select>
+
+</div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Details</th>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Service</th>
+                <th>Pages</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Document</th>
+              </tr>
+            </thead>
+
+            <tbody id="requestsTable">
+              <tr>
+                <td colspan="8">Loading requests...</td>
+              </tr>
+            </tbody>
+
+            <div class="pagination">
+  <button id="previousPage" type="button">Previous</button>
+  <span id="pageInfo">Page 1</span>
+  <button id="nextPage" type="button">Next</button>
+</div>
+          </table>
+        </div>
+      </div>
+
+      <!-- PAYMENTS -->
+      <div class="panel">
+        <h2>Customer Payments</h2>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Payment ID</th>
+                <th>User ID</th>
+                <th>Package</th>
+                <th>Amount</th>
+                <th>Payment ID (Razorpay)</th>
+                <th>Status</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+
+            <tbody id="paymentsTable">
+              <tr>
+                <td colspan="7">Loading payments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script src="admin.js"></script>
+
+</body>
+</html>

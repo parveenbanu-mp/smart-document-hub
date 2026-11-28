@@ -1,0 +1,226 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register | Smart Document</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .account-container {
+      max-width: 480px;
+      margin: 50px auto;
+      padding: 30px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+    }
+    .account-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+    .account-tabs button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #d0d7e2;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .account-tabs button.active {
+      background: #155eef;
+      color: white;
+    }
+    .account-form label {
+      display: block;
+      margin: 14px 0 6px;
+      font-weight: 600;
+    }
+    .account-form input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .account-form button {
+      width: 100%;
+      margin-top: 20px;
+      padding: 13px;
+      background: #155eef;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .account-message {
+      margin-top: 16px;
+      overflow-wrap: anywhere;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <nav class="site-nav">
+    <a class="brand" href="index.html">Smart Document</a>
+    <div class="nav-links">
+      <a href="index.html">Converter</a>
+      <a href="typing-service.html">Typing Service</a>
+      <a href="premium.html">Premium Package</a>
+      <a class="active" href="account.html">Login / Register</a>
+    </div>
+  </nav>
+
+  <main class="account-container">
+    <h1>Welcome to Smart Document</h1>
+    <p>Log in or create an account to manage your services.</p>
+
+    <div class="account-tabs">
+      <button type="button" id="loginTab" class="active">Login</button>
+      <button type="button" id="registerTab">Register</button>
+    </div>
+
+    <form id="loginForm" class="account-form">
+      <label for="loginEmail">Email address</label>
+      <input id="loginEmail" type="email" required autocomplete="email">
+
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" type="password" required autocomplete="current-password">
+
+      <button type="submit">Login</button>
+    </form>
+
+    <form id="registerForm" class="account-form" hidden>
+      <label for="registerName">Full name</label>
+      <input id="registerName" type="text" required maxlength="100" autocomplete="name">
+
+      <label for="registerEmail">Email address</label>
+      <input id="registerEmail" type="email" required maxlength="160" autocomplete="email">
+
+      <label for="registerPassword">Create password</label>
+      <input id="registerPassword" type="password" required minlength="8" autocomplete="new-password">
+
+      <button type="submit">Create Account</button>
+    </form>
+
+    <section id="accountDetails" hidden>
+      <h2>Your Account</h2>
+      <p id="accountName"></p>
+      <p id="accountEmail"></p>
+      <button type="button" id="logoutButton">Logout</button>
+    </section>
+
+    <p id="accountMessage" class="account-message" role="status" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const API = 'http://localhost:3000/api';
+
+    const loginTab = document.getElementById('loginTab');
+    const registerTab = document.getElementById('registerTab');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+    const accountDetails = document.getElementById('accountDetails');
+    const accountMessage = document.getElementById('accountMessage');
+
+    function message(text) {
+      accountMessage.textContent = text;
+    }
+
+    function showTab(tab) {
+      const isLogin = tab === 'login';
+      loginForm.hidden = !isLogin;
+      registerForm.hidden = isLogin;
+      loginTab.classList.toggle('active', isLogin);
+      registerTab.classList.toggle('active', !isLogin);
+      message('');
+    }
+
+    async function apiRequest(endpoint, data) {
+      const response = await fetch(API + endpoint, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Request failed.');
+      return result;
+    }
+
+    function showLoggedIn(user) {
+      loginForm.hidden = true;
+      registerForm.hidden = true;
+      document.querySelector('.account-tabs').hidden = true;
+      accountDetails.hidden = false;
+      document.getElementById('accountName').textContent = 'Name: ' + user.name;
+      document.getElementById('accountEmail').textContent = 'Email: ' + user.email;
+      message('You are logged in.');
+    }
+
+    loginTab.addEventListener('click', () => showTab('login'));
+    registerTab.addEventListener('click', () => showTab('register'));
+
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      message('Logging in...');
+      try {
+        const result = await apiRequest('/login', {
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginPassword').value
+        });
+        showLoggedIn(result.user);
+      } catch (error) {
+        message(error.message);
+      }
+    });
+
+    registerForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      message('Creating account...');
+      try {
+        const result = await apiRequest('/register', {
+          name: document.getElementById('registerName').value.trim(),
+          email: document.getElementById('registerEmail').value.trim(),
+          password: document.getElementById('registerPassword').value
+        });
+        showLoggedIn(result.user);
+      } catch (error) {
+        message(error.message);
+      }
+    });
+
+    document.getElementById('logoutButton').addEventListener('click', async () => {
+      try {
+        await apiRequest('/logout', {});
+        accountDetails.hidden = true;
+        document.querySelector('.account-tabs').hidden = false;
+        showTab('login');
+        message('You have logged out.');
+      } catch (error) {
+        message(error.message);
+      }
+    });
+
+    async function checkLogin() {
+      try {
+        const response = await fetch(API + '/me', {
+          credentials: 'include'
+        });
+        const result = await response.json();
+        if (response.ok && result.authenticated && result.user) {
+          showLoggedIn(result.user);
+        }
+      } catch {
+        message('Cannot connect to the server. Please start your Node.js server.');
+      }
+    }
+
+    checkLogin();
+  </script>
+</body>
+</html>
+```

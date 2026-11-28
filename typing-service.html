@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Request document typing, PDF and image to Word conversion, transcription, and formatting services from Smart Document.">
+  <title>Typing Service | Smart Document</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="typing-service.js"></script>
+  <style>
+    :root { --ts-blue:#245bd6; --ts-blue-dark:#1745b0; --ts-ink:#15223b; --ts-muted:#61708a; --ts-line:#dfe7f3; --ts-soft:#f3f7ff; --ts-purple:#7255df; }
+    body { background:linear-gradient(180deg,#f3f7ff 0,#fbfcff 440px,#f7f9fd 100%); color:var(--ts-ink); }
+    .site-nav { position:sticky; top:12px; z-index:10; max-width:1180px; width:calc(100% - 36px); margin:16px auto 0; padding:14px 20px; border:1px solid rgba(218,227,241,.95); border-radius:18px; background:rgba(255,255,255,.94); box-shadow:0 10px 30px rgba(34,57,100,.07); backdrop-filter:blur(12px); }
+    .site-nav .brand { font-size:1.13rem; font-weight:800; color:var(--ts-ink); letter-spacing:-.03em; }
+    .site-nav .nav-links { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .site-nav .nav-links a { padding:10px 13px; border-radius:10px; font-weight:700; text-decoration:none; color:#43516b; transition:background .2s,color .2s,transform .2s; }
+    .site-nav .nav-links a:hover { background:#edf2ff; color:var(--ts-blue); transform:translateY(-1px); }
+    .site-nav .nav-links a.active { background:var(--ts-blue); color:#fff; box-shadow:0 5px 12px rgba(36,91,214,.2); }
+    .page-content { width:min(1120px,calc(100% - 36px)); margin:28px auto 60px; }
+    .ts-hero { position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr); gap:30px; align-items:center; padding:clamp(28px,5vw,58px); border:1px solid #dce6f7; border-radius:28px; background:radial-gradient(circle at 85% 20%,rgba(125,153,255,.2),transparent 30%),linear-gradient(135deg,#fff 0,#f0f5ff 100%); box-shadow:0 18px 48px rgba(41,69,122,.08); }
+    .ts-eyebrow { display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border:1px solid #d8e3ff; border-radius:999px; background:#eaf0ff; color:var(--ts-blue-dark); font-size:.78rem; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+    .ts-hero h1 { margin:18px 0 14px; max-width:680px; font-size:clamp(2.2rem,5vw,3.65rem); line-height:1.06; letter-spacing:-.055em; color:var(--ts-ink); }
+    .ts-hero p { max-width:650px; color:var(--ts-muted); font-size:1.08rem; line-height:1.75; margin:0; }
+    .ts-hero-actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:25px; }
+    .ts-btn { display:inline-flex; justify-content:center; align-items:center; gap:9px; min-height:48px; padding:13px 18px; border:1px solid transparent; border-radius:12px; background:var(--ts-blue); color:#fff !important; font-weight:800; text-decoration:none; box-shadow:0 8px 18px rgba(36,91,214,.18); transition:transform .2s,box-shadow .2s,background .2s; cursor:pointer; }
+    .ts-btn:hover { transform:translateY(-2px); background:var(--ts-blue-dark); box-shadow:0 12px 22px rgba(36,91,214,.24); }
+    .ts-btn.secondary { background:#fff; border-color:#d5dfef; color:#2d4265 !important; box-shadow:none; }
+    .ts-btn.secondary:hover { background:#f4f7ff; }
+    .ts-hero-art { min-height:245px; display:flex; align-items:center; justify-content:center; }
+    .ts-art-card { position:relative; width:min(100%,285px); min-height:245px; padding:24px; border:1px solid #dce5f6; border-radius:24px; background:#fff; box-shadow:0 20px 45px rgba(40,66,120,.12); transform:rotate(2deg); }
+    .ts-art-top { display:flex; gap:6px; margin-bottom:22px; }
+    .ts-dot { width:8px; height:8px; border-radius:50%; background:#dbe5f7; }
+    .ts-art-title { height:13px; width:72%; margin-bottom:12px; border-radius:8px; background:#dfe8fb; }
+    .ts-art-line { height:8px; margin:10px 0; border-radius:8px; background:#edf1f8; }
+    .ts-art-line.short { width:65%; }
+    .ts-art-chip { display:inline-flex; align-items:center; gap:8px; margin-top:18px; padding:10px 12px; border-radius:11px; background:#eaf8f1; color:#19734b; font-weight:800; font-size:.85rem; }
+    .ts-art-badge { position:absolute; right:-12px; bottom:20px; padding:12px 15px; border-radius:13px; background:#7255df; color:#fff; font-size:.85rem; font-weight:800; box-shadow:0 12px 25px rgba(114,85,223,.25); transform:rotate(-4deg); }
+    .ts-section-heading { display:flex; justify-content:space-between; align-items:end; gap:16px; margin:42px 2px 18px; }
+    .ts-section-heading h2 { margin:0; color:var(--ts-ink); font-size:clamp(1.45rem,3vw,2rem); letter-spacing:-.035em; }
+    .ts-section-heading p { margin:6px 0 0; color:var(--ts-muted); line-height:1.6; }
+    .ts-card-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; }
+    .ts-service-card { display:flex; flex-direction:column; align-items:flex-start; padding:25px; border:1px solid var(--ts-line); border-radius:20px; background:#fff; box-shadow:0 9px 25px rgba(31,55,99,.045); transition:transform .2s,border-color .2s,box-shadow .2s; }
+    .ts-service-card:hover { transform:translateY(-4px); border-color:#bfd0f5; box-shadow:0 16px 32px rgba(31,55,99,.09); }
+    .ts-service-icon { display:grid; place-items:center; width:52px; height:52px; border-radius:15px; background:#edf2ff; color:var(--ts-blue); font-size:1.55rem; }
+    .ts-service-card:nth-child(2) .ts-service-icon { background:#f0ebff; color:var(--ts-purple); }
+    .ts-service-card:nth-child(3) .ts-service-icon { background:#e6f8f0; color:#17865b; }
+    .ts-service-card h3 { margin:19px 0 9px; font-size:1.17rem; color:var(--ts-ink); }
+    .ts-service-card p { margin:0 0 20px; color:var(--ts-muted); line-height:1.7; flex:1; }
+    .ts-service-card .ts-btn { width:100%; margin-top:auto; }
+    .ts-request-layout { display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:22px; align-items:start; margin-top:42px; }
+    .ts-request-aside { padding:28px; border-radius:22px; background:linear-gradient(145deg,#1f4fc5,#2e69e8); color:#fff; box-shadow:0 16px 32px rgba(36,91,214,.18); }
+    .ts-request-aside h2 { margin:0 0 12px; font-size:1.65rem; letter-spacing:-.04em; }
+    .ts-request-aside p { color:#e1eaff; line-height:1.7; }
+    .ts-benefit-list { display:grid; gap:13px; margin:22px 0 0; padding:0; list-style:none; }
+    .ts-benefit-list li { display:flex; gap:10px; align-items:flex-start; line-height:1.5; color:#fff; }
+    .ts-check { display:grid; place-items:center; flex:0 0 22px; width:22px; height:22px; border-radius:50%; background:rgba(255,255,255,.18); font-size:.8rem; font-weight:900; }
+    .ts-form-card { padding:clamp(22px,4vw,34px); border:1px solid var(--ts-line); border-radius:22px; background:#fff; box-shadow:0 12px 32px rgba(31,55,99,.06); }
+    .ts-form-card h2 { margin:0 0 7px; font-size:1.55rem; letter-spacing:-.035em; }
+    .ts-form-intro { margin:0 0 23px; color:var(--ts-muted); line-height:1.6; }
+    .ts-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:17px; }
+    .ts-field { min-width:0; }
+    .ts-field.full { grid-column:1/-1; }
+    .ts-field label { display:block; margin-bottom:7px; color:#263854; font-weight:800; font-size:.91rem; }
+    .ts-field input,.ts-field select,.ts-field textarea { width:100%; min-height:46px; padding:12px 13px; border:1px solid #d4deed; border-radius:10px; background:#fbfcff; color:var(--ts-ink); font:inherit; outline:none; transition:border-color .2s,box-shadow .2s,background .2s; }
+    .ts-field textarea { min-height:120px; resize:vertical; line-height:1.6; }
+    .ts-field input:focus,.ts-field select:focus,.ts-field textarea:focus { border-color:#7395f3; background:#fff; box-shadow:0 0 0 4px rgba(36,91,214,.1); }
+    .ts-field small { display:block; margin-top:7px; color:var(--ts-muted); line-height:1.5; }
+    .ts-submit { width:100%; margin-top:4px; }
+    .ts-status { margin:12px 0 0; color:#19734b; font-weight:700; line-height:1.6; overflow-wrap:anywhere; }
+    .ts-notice { margin-top:22px; padding:15px 17px; border:1px solid #f1dfb5; border-radius:13px; background:#fffaf0; color:#74531a; font-size:.91rem; line-height:1.65; }
+    .ts-footer { display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-top:35px; padding:22px 4px; border-top:1px solid #e2e8f2; color:var(--ts-muted); }
+    .ts-footer a { color:var(--ts-blue); font-weight:700; text-decoration:none; }
+    .ts-footer a:hover { text-decoration:underline; }
+    @media(max-width:850px) { .ts-hero { grid-template-columns:1fr; } .ts-hero-art { display:none; } .ts-card-grid { grid-template-columns:1fr; } .ts-service-card { min-height:0; } .ts-request-layout { grid-template-columns:1fr; } }
+    @media(max-width:600px) { .site-nav { position:static; width:calc(100% - 24px); padding:13px; } .site-nav .nav-links { margin-top:10px; gap:4px; } .site-nav .nav-links a { padding:9px 10px; font-size:.9rem; } .page-content { width:calc(100% - 24px); margin-top:16px; } .ts-hero { padding:26px 22px; border-radius:20px; } .ts-hero h1 { font-size:2.35rem; } .ts-section-heading { display:block; margin-top:32px; } .ts-form-grid { grid-template-columns:1fr; } .ts-field.full { grid-column:auto; } .ts-request-aside,.ts-form-card { padding:22px; } }
+  </style>
+</head>
+<body>
+  <nav class="site-nav" aria-label="Main navigation">
+    <a class="brand" href="index.html">Smart Document</a>
+    <div class="nav-links">
+      <a href="index.html">Converter</a>
+      <a class="active" href="typing-service.html" aria-current="page">✍ Typing Service</a>
+      <a href="premium.html">Premium Package</a>
+      <a href="account.html">Login / Register</a>
+    </div>
+  </nav>
+
+  <main class="page-content">
+    <header class="ts-hero">
+      <div>
+        <span class="ts-eyebrow">✦ Typing & document support</span>
+        <h1>Typing Service, made simple.</h1>
+        <p>Turn handwritten notes, scanned pages, PDFs, and rough drafts into clean, readable digital documents. Tell us what you need and prepare your service request in just a few steps.</p>
+        <div class="ts-hero-actions">
+          <a class="ts-btn" href="#typingRequest">✍ Request a Typing Service</a>
+          <a class="ts-btn secondary" href="#ourServices">Explore Services ↓</a>
+        </div>
+      </div>
+      <div class="ts-hero-art" aria-hidden="true">
+        <div class="ts-art-card">
+          <div class="ts-art-top"><span class="ts-dot"></span><span class="ts-dot"></span><span class="ts-dot"></span></div>
+          <div class="ts-art-title"></div><div class="ts-art-line"></div><div class="ts-art-line"></div><div class="ts-art-line short"></div><div class="ts-art-line"></div>
+          <div class="ts-art-chip">✓ Document ready</div><div class="ts-art-badge">Clean · Clear · Editable</div>
+        </div>
+      </div>
+    </header>
+
+    <section id="ourServices" aria-labelledby="servicesTitle">
+      <div class="ts-section-heading">
+        <div><h2 id="servicesTitle">What can we help you with?</h2><p>Choose a service to preselect it in your request form.</p></div>
+      </div>
+      <div class="ts-card-grid">
+        <article class="ts-service-card">
+          <div class="ts-service-icon" aria-hidden="true">⌨</div>
+          <h3>Document Typing</h3>
+          <p>Convert handwritten notes, rough drafts, and printed content into editable digital text.</p>
+          <a class="ts-btn" href="#typingRequest" data-select-service="Document typing">Request Document Typing →</a>
+        </article>
+        <article class="ts-service-card">
+          <div class="ts-service-icon" aria-hidden="true">▤</div>
+          <h3>PDF / Image to Word</h3>
+          <p>Get help turning PDF pages, scanned files, and document images into editable Word content.</p>
+          <a class="ts-btn" href="#typingRequest" data-select-service="PDF / image to Word">Request PDF to Word →</a>
+        </article>
+        <article class="ts-service-card">
+          <div class="ts-service-icon" aria-hidden="true">✦</div>
+          <h3>Formatting & Cleanup</h3>
+          <p>Improve spacing, headings, lists, spelling fixes, and overall document readability.</p>
+          <a class="ts-btn" href="#typingRequest" data-select-service="Formatting and cleanup">Request Formatting →</a>
+        </article>
+      </div>
+    </section>
+
+    <section id="typingRequest" class="ts-request-layout" aria-labelledby="requestTitle">
+      <aside class="ts-request-aside">
+        <h2>Let's prepare your document.</h2>
+        <p>Share a few details about your project so the service requirements are clear.</p>
+        <ul class="ts-benefit-list">
+          <li><span class="ts-check">✓</span><span>Choose the service that matches your document</span></li>
+          <li><span class="ts-check">✓</span><span>Add page count and preferred deadline</span></li>
+          <li><span class="ts-check">✓</span><span>Attach a reference file from your device</span></li>
+          <li><span class="ts-check">✓</span><span>Download a request summary to review</span></li>
+        </ul>
+      </aside>
+
+      <section class="ts-form-card">
+        <h2 id="requestTitle">Request a Typing Service</h2>
+        <p class="ts-form-intro">Fill in the details below. Required fields are marked with an asterisk (*).</p>
+        <form id="typingForm" class="ts-form-grid">
+          <div class="ts-field">
+            <label for="customerName">Your name *</label>
+            <input id="customerName" name="customerName" required maxlength="100" autocomplete="name" placeholder="Enter your full name">
+          </div>
+          <div class="ts-field">
+            <label for="customerEmail">Email address *</label>
+            <input id="customerEmail" name="customerEmail" type="email" required maxlength="160" autocomplete="email" placeholder="you@example.com">
+          </div>
+          <div class="ts-field">
+            <label for="serviceType">Service required *</label>
+            <select id="serviceType" name="serviceType" required>
+              <option value="">Choose a service</option>
+              <option value="Document typing">Document typing</option>
+              <option value="PDF / image to Word">PDF / image to Word</option>
+              <option value="Formatting and cleanup">Formatting and cleanup</option>
+              <option value="Transcription">Transcription</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="ts-field">
+            <label for="pageCount">Approximate pages</label>
+            <input id="pageCount" name="pageCount" type="number" min="1" max="10000" placeholder="e.g. 10">
+          </div>
+          <div class="ts-field full">
+            <label for="deadline">Preferred deadline</label>
+            <input id="deadline" name="deadline" type="date">
+          </div>
+          <div class="ts-field full" id="requestDetailsSection">
+            <label for="details">Project details *</label>
+            <textarea id="details" name="details" required maxlength="3000" placeholder="Tell us about the language, document type, formatting needs, and any special instructions."></textarea>
+          </div>
+          <div class="ts-field full" id="fileUploadSection">
+            <label for="documentFile">Attach a reference document (optional)</label>
+            <input type="file" id="documentFile" name="documentFile" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png">
+            <small>Accepted file types: PDF, Word, TXT, JPG, PNG. Your file is not uploaded by this demo page; only its filename is included in the request summary.</small>
+          </div>
+          <div class="ts-field full">
+            <button class="ts-btn ts-submit" type="submit">Prepare My Request Summary →</button>
+            <p id="typingStatus" class="ts-status" role="status" aria-live="polite"></p>
+          </div>
+        </form>
+      </section>
+    </section>
+
+    <div class="ts-notice"><strong>Please note:</strong> This page prepares a request summary on your device. It does not submit the request to a server, upload the selected file, confirm a booking, or process payment. Confirm pricing, delivery time, file transfer, and payment with your service provider before work begins.</div>
+
+    <footer class="ts-footer">
+      <span>© Smart Document · Typing & document support</span>
+      <span><a href="index.html">Document Converter</a> · <a href="premium.html">Premium Package</a> · <a href="account.html">Login / Register</a></span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,420 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description" content="Choose a Smart Document package and pay securely with Razorpay.">
+
+  <title>Premium Package | Smart Document</title>
+
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fc;
+      color: #17243a;
+    }
+
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 5%;
+      background: white;
+      border-bottom: 1px solid #d8e1f0;
+    }
+
+    nav a {
+      color: #234f9b;
+      text-decoration: none;
+      font-weight: bold;
+      margin-right: 14px;
+    }
+
+    .brand {
+      font-size: 22px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px;
+    }
+
+    .heading {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+
+    .heading h1 {
+      font-size: 38px;
+      color: #183b78;
+    }
+
+    .heading p {
+      color: #5b6780;
+      line-height: 1.6;
+    }
+
+    .packages {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #d8e1f0;
+      border-radius: 18px;
+      padding: 25px;
+      box-shadow: 0 10px 25px #183b7810;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .2s, box-shadow .2s, transform .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card.featured {
+      border: 2px solid #3767d6;
+    }
+
+    .card.selected {
+      border: 2px solid #234f9b;
+      box-shadow: 0 10px 28px #234f9b20;
+    }
+
+    .tag {
+      color: #234f9b;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .card h2 {
+      margin-bottom: 5px;
+    }
+
+    .description {
+      color: #5b6780;
+      line-height: 1.5;
+      min-height: 45px;
+    }
+
+    .price {
+      font-size: 38px;
+      font-weight: 900;
+      color: #234f9b;
+      margin: 18px 0;
+    }
+
+    .card ul {
+      padding-left: 20px;
+      line-height: 2;
+      flex: 1;
+      margin-bottom: 25px;
+    }
+
+    button {
+      width: 100%;
+      border: 1px solid #cbd7ea;
+      border-radius: 9px;
+      padding: 13px;
+      background: white;
+      color: #183b78;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+
+    button.primary {
+      color: white;
+      background: #234f9b;
+      border-color: #234f9b;
+    }
+
+    button:hover {
+      filter: brightness(.96);
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #8bb4ff;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    .customer {
+      max-width: 760px;
+      margin: 30px auto 0;
+      padding: 25px;
+      background: white;
+      border: 1px solid #d8e1f0;
+      border-radius: 16px;
+    }
+
+    .customer p {
+      color: #5b6780;
+      line-height: 1.5;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #cbd5e5;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input[readonly] {
+      background: #f0f3f8;
+    }
+
+    #paymentStatus {
+      display: none;
+      margin-top: 18px;
+      padding: 13px;
+      border-radius: 8px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    #paymentStatus.show {
+      display: block;
+    }
+
+    #paymentStatus.info {
+      background: #eef4ff;
+      color: #234f9b;
+    }
+
+    #paymentStatus.error {
+      background: #fff0f0;
+      color: #a32121;
+    }
+
+    #paymentStatus.success {
+      background: #eaf8ef;
+      color: #176534;
+    }
+
+    .footnote {
+      text-align: center;
+      color: #5b6780;
+      line-height: 1.6;
+      margin-top: 25px;
+    }
+
+    @media (max-width: 800px) {
+      .packages {
+        grid-template-columns: 1fr;
+      }
+
+      .description {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
+
+      .heading h1 {
+        font-size: 30px;
+      }
+
+      nav {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a class="brand" href="index.html">Smart Document</a>
+
+    <div>
+      <a href="index.html">Converter</a>
+      <a href="typing-service.html">Typing Service</a>
+      <a href="premium.html" aria-current="page">Premium Package</a>
+      <a href="account.html">Account</a>
+    </div>
+  </nav>
+
+  <main class="container">
+
+    <section class="heading">
+      <h1>Choose Your Package</h1>
+      <p>Select a package and continue to secure Razorpay checkout.</p>
+    </section>
+
+    <section class="packages" aria-label="Available packages">
+
+      <!-- BASIC PACKAGE -->
+      <article class="card">
+
+        <h2>Basic</h2>
+
+        <p class="description">
+          Essential tools for everyday document conversion.
+        </p>
+
+        <div class="price">₹199</div>
+
+        <ul>
+          <li>Basic document conversion</li>
+          <li>PDF and Word support</li>
+          <li>One-time payment</li>
+        </ul>
+
+        <button type="button" data-package="basic">
+          Choose Basic
+        </button>
+
+      </article>
+
+
+      <!-- STANDARD PACKAGE -->
+      <article class="card featured">
+
+        <div class="tag">Popular choice</div>
+
+        <h2>Standard</h2>
+
+        <p class="description">
+          More tools for regular document work.
+        </p>
+
+        <div class="price">₹499</div>
+
+        <ul>
+          <li>All Basic package benefits</li>
+          <li>Additional document tools</li>
+          <li>One-time payment</li>
+        </ul>
+
+        <button type="button" data-package="standard">
+          Choose Standard
+        </button>
+
+      </article>
+
+
+      <!-- PREMIUM PACKAGE -->
+      <article class="card">
+
+        <h2>Premium</h2>
+
+        <p class="description">
+          For users who need the full package.
+        </p>
+
+        <div class="price">₹999</div>
+
+        <ul>
+          <li>All Standard package benefits</li>
+          <li>Full premium package selection</li>
+          <li>One-time payment</li>
+        </ul>
+
+        <button type="button" data-package="premium">
+          Choose Premium
+        </button>
+
+      </article>
+
+    </section>
+
+
+    <!-- CUSTOMER DETAILS -->
+    <section class="customer" id="customerForm">
+
+      <h2>Customer details</h2>
+
+      <p id="accountMessage">
+        If you are logged in, your account details will be used automatically.
+        Otherwise, enter your name and email below.
+      </p>
+
+      <div class="fields">
+
+        <div>
+          <label for="customerName">Full name</label>
+
+          <input
+            id="customerName"
+            type="text"
+            maxlength="100"
+            autocomplete="name"
+            placeholder="Enter your full name">
+        </div>
+
+        <div>
+          <label for="customerEmail">Email address</label>
+
+          <input
+            id="customerEmail"
+            type="email"
+            maxlength="160"
+            autocomplete="email"
+            placeholder="you@example.com">
+        </div>
+
+      </div>
+
+      <div
+        id="paymentStatus"
+        role="status"
+        aria-live="polite">
+      </div>
+
+    </section>
+
+
+    <p class="footnote">
+      Payments are processed by Razorpay. While testing, use your Razorpay
+      test credentials. Never share your secret key.
+    </p>
+
+  </main>
+
+
+  <!-- LOAD RAZORPAY FIRST -->
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+  <!-- LOAD PAYMENT JAVASCRIPT -->
+  <script src="premium.js" defer></script>
+
+</body>
+</html>
