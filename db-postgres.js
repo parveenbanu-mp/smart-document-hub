@@ -1,14 +1,13 @@
 
+
 require('dotenv').config();
 
 const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
 
-const caCertificate = fs.readFileSync(
-  path.join(__dirname, 'supabase-ca.crt'),
-  'utf8'
-);
+const caCertificate = process.env.SUPABASE_DB_CA
+  || fs.readFileSync(path.join(__dirname, 'supabase-ca.crt'), 'utf8');
 
 const pool = new Pool({
   host: process.env.PGHOST,
