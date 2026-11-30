@@ -924,13 +924,20 @@ console.log('STEP 3 SUCCESS: Document details inserted.');
       fs.unlinkSync(uploadedFile.path);
     }
 
-    // Send Gmail notification to website owner
+    
+    // Send notification to website owner using Resend
     try {
-      const emailResult = await emailTransporter.sendMail({
-        from: process.env.EMAIL_USER,
-        to: process.env.OWNER_EMAIL,
-        subject: 'New Smart Document Typing Request',
-        text: `
+      const emailResponse = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: 'Smart Document Hub <onboarding@resend.dev>',
+          to: [process.env.OWNER_EMAIL],
+          subject: 'New Smart Document Typing Request',
+          text: `
 New customer typing request!
 
 Request ID: ${requestId}
@@ -942,13 +949,24 @@ Deadline: ${deadline || 'Not specified'}
 
 Project Details:
 ${details}
-        `
+          `
+        })
       });
 
-      console.log('Owner email sent successfully:', emailResult.messageId);
+      const emailResult = await emailResponse.json();
+
+      if (!emailResponse.ok) {
+        throw new Error(
+          emailResult.message || `Resend API error: ${emailResponse.status}`
+        );
+      }
+
+      console.log('Owner email sent successfully:', emailResult.id);
+
     } catch (emailError) {
       console.error('Owner email notification failed:', emailError.message);
     }
+
 
     return res.status(201).json({
       success: true,
