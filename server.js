@@ -17,6 +17,7 @@ const supabase = require('./supabase-storage');
 const path = require('path');
 
 const app = express();
+app.set('trust proxy', 1);
 const emailTransporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
@@ -103,11 +104,11 @@ app.use(session({
   resave: false,
   saveUninitialized: false,
   cookie: {
-    httpOnly: true,
-    secure: false,
-    sameSite: 'lax',
-    maxAge: 24 * 60 * 60 * 1000
-  }
+  httpOnly: true,
+  secure: true,
+  sameSite: 'none',
+  maxAge: 24 * 60 * 60 * 1000
+}
 }));
 const packages = {
   basic: { name: 'Basic', amount: 19900 },
@@ -250,6 +251,7 @@ app.get('/api/admin/requests', requireAdmin, async (req, res) => {
       success: true,
       requests: result.rows
     });
+
   } catch (error) {
     console.error('Admin requests error:', error.message);
 
@@ -351,6 +353,7 @@ app.get('/api/admin/payments', requireAdmin, async (req, res) => {
     });
   }
 });
+ 
 /* ADMIN: DOWNLOAD CUSTOMER DOCUMENT */
 
 app.get('/api/admin/documents/:id/download', requireAdmin, async (req, res) => {
@@ -843,7 +846,7 @@ app.post('/api/typing-request', upload.single('documentFile'), async (req, res) 
 
     await client.query('BEGIN');
     transactionStarted = true;
-
+console.log('STEP 1: Inserting service request into PostgreSQL...');
     const requestResult = await client.query(
       `INSERT INTO service_requests (
         user_id,
@@ -868,24 +871,30 @@ app.post('/api/typing-request', upload.single('documentFile'), async (req, res) 
     );
 
     const requestId = requestResult.rows[0].id;
+console.log('STEP 1 SUCCESS: Service request inserted. ID:', requestId);
 
     if (uploadedFile) {
       cloudFilePath = `${requestId}/${uploadedFile.filename}`;
 
       const fileBuffer = fs.readFileSync(uploadedFile.path);
 
-      const { error: uploadError } = await supabase
-        .storage
-        .from('private-documents')
-        .upload(cloudFilePath, fileBuffer, {
-          contentType: uploadedFile.mimetype,
-          upsert: false
-        });
+      console.log('STEP 2: Uploading file to Supabase Storage...');
 
-      if (uploadError) {
-        throw uploadError;
-      }
+const { error: uploadError } = await supabase
+  .storage
+  .from('private-documents')
+  .upload(cloudFilePath, fileBuffer, {
+    contentType: uploadedFile.mimetype,
+    upsert: false
+  });
 
+if (uploadError) {
+  console.error('STEP 2 FAILED:', uploadError);
+  throw uploadError;
+}
+
+console.log('STEP 2 SUCCESS: File uploaded.');
+console.log('STEP 3: Inserting document details into PostgreSQL...');
       await client.query(
         `INSERT INTO documents (
           request_id,
@@ -905,6 +914,7 @@ app.post('/api/typing-request', upload.single('documentFile'), async (req, res) 
           uploadedFile.size
         ]
       );
+console.log('STEP 3 SUCCESS: Document details inserted.');
     }
 
     await client.query('COMMIT');
