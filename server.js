@@ -927,6 +927,7 @@ console.log('STEP 3 SUCCESS: Document details inserted.');
     
     // Send notification to website owner using Resend
     try {
+console.log('Notification recipient:', process.env.OWNER_EMAIL);
       const emailResponse = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
