@@ -624,8 +624,8 @@ document.addEventListener('DOMContentLoaded', async function () {
     if (!accountLink) return;
 
     try {
-        const response = await fetch('http://localhost:3000/api/me', {
-            method: 'GET',
+const response = await fetch('https://smart-document-hub-w9j5.onrender.com/api/me', {
+              method: 'GET',
             credentials: 'include'
         });
 

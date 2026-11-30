@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const emailInput = document.getElementById('customerEmail');
   const packageButtons = document.querySelectorAll('[data-package]');
 
-  const API = 'http://localhost:3000/api';
+const API = 'https://smart-document-hub-w9j5.onrender.com/api';
 
   const packageDetails = {
     basic: { name: 'Basic', amount: 19900 },

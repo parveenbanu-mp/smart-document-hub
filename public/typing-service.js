@@ -101,8 +101,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
             try {
 
-                const response = await fetch('http://localhost:3000/api/typing-request', {
-                    method: 'POST',
+const response = await fetch('https://smart-document-hub-w9j5.onrender.com/api/typing-request', {
+                        method: 'POST',
                     body: formData,
                     credentials: 'include'
                 });

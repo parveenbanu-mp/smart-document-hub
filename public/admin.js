@@ -1,7 +1,7 @@
 
 'use strict';
 
-const API_URL = 'http://127.0.0.1:3000/api';
+const API_URL = 'https://smart-document-hub-w9j5.onrender.com/api';
 
 // HTML elements
 const loginSection = document.getElementById('loginSection');

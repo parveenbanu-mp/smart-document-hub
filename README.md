@@ -29,7 +29,7 @@ The checkout will not accept payments until you configure the backend. Do not ex
    ```bash
    npm start
    ```
-   The API listens on `http://localhost:3000`. Check `http://localhost:3000/api/health` and confirm `paymentConfigured` is `true`.
+   The API listens on `https://smart-document-hub-w9j5.onrender.com`. Check `https://smart-document-hub-w9j5.onrender.com` and confirm `paymentConfigured` is `true`.
 6. Open the frontend through Live Server on `http://127.0.0.1:5500` or `http://localhost:5500`, then go to **Premium Package**, enter a name and email, and choose a package. The frontend asks the server to create an order; the secret remains on the server.
 7. Test the checkout with Razorpay's current test-mode methods and verify the payment result in the Dashboard. Use only official gateway test instructions for the current supported test payment method.
 

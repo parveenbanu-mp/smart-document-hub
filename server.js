@@ -17,6 +17,9 @@ const supabase = require('./supabase-storage');
 const path = require('path');
 
 const app = express();
+
+app.use(express.static(path.join(__dirname, 'public')));
+
 app.set('trust proxy', 1);
 const emailTransporter = nodemailer.createTransport({
   service: 'gmail',
