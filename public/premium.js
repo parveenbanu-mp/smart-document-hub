@@ -122,13 +122,9 @@ const API = 'https://smart-document-hub-w9j5.onrender.com/api';
 
     try {
 
-      // Create Razorpay order
-      const order = await postJSON('/create-order', {
-        packageKey,
-        customerName: name,
-        customerEmail: email
-      });
-
+      
+      
+      
       // Validate order details
       if (
         !order.keyId ||

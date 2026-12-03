@@ -1,16 +1,38 @@
 'use strict';
 
+const API_URL = 'https://smart-document-hub-w9j5.onrender.com/api';
 
-/* ===== FREE TOOL USAGE LIMIT ===== */
+let hasActiveSubscription = false;
+async function checkSubscriptionStatus() {
+    try {
+        const response = await fetch(`${API_URL}/subscription`, {
+            credentials: 'include'
+        });
 
-const FREE_TOOL_LIMIT = 3;
-const FREE_USAGE_KEY = 'smartDocumentFreeUses';
+        if (!response.ok) {
+            hasActiveSubscription = false;
+            return;
+        }
 
-function getFreeToolUses() {
-  return Number(localStorage.getItem(FREE_USAGE_KEY) || 0);
+        const data = await response.json();
+        hasActiveSubscription = Boolean(data.active);
+
+    } catch (error) {
+        console.error('Subscription check failed:', error);
+        hasActiveSubscription = false;
+    }
 }
 
-function canUseFreeTool() {
+const subscriptionCheckPromise = checkSubscriptionStatus();
+
+
+async function canUseFreeTool() {
+    await subscriptionCheckPromise;
+
+    if (hasActiveSubscription) {
+        return true;
+    }
+
     if (getFreeToolUses() >= FREE_TOOL_LIMIT) {
         alert('You have used your 3 free operations. Please upgrade to Premium to continue.');
         window.location.href = 'premium.html';
@@ -18,15 +40,6 @@ function canUseFreeTool() {
     }
 
     return true;
-}
-
-function recordFreeToolUse() {
-    const currentUses = getFreeToolUses();
-
-    localStorage.setItem(
-        FREE_USAGE_KEY,
-        String(currentUses + 1)
-    );
 }
 // Configure PDF.js worker
 pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -145,7 +158,7 @@ convertButton.addEventListener("click", async function () {
         return;
     }
 
-    if (!canUseFreeTool()) return;
+   if (!(await canUseFreeTool())) return;
     console.log("Step 1: Free tool check passed");
 
     const file = fileInput.files[0];
@@ -452,8 +465,7 @@ updateTextStats();
   if (mergeButton && mergeInput && mergeStatus) {
     mergeButton.addEventListener("click", async () => {
       const files = Array.from(mergeInput.files || []);
-      if (!canUseFreeTool()) return;
-
+if (!(await canUseFreeTool())) return;
       if (files.length < 2) {
         showToolStatus(
           mergeStatus,
@@ -519,7 +531,7 @@ showToolStatus(
         showToolStatus(splitStatus, "Please select a PDF file.", true);
         return;
       }
-if (!canUseFreeTool()) return;
+if (!(await canUseFreeTool())) return;
       if (!rangeText) {
         showToolStatus(
           splitStatus,
@@ -678,7 +690,7 @@ const response = await fetch('https://smart-document-hub-w9j5.onrender.com/api/m
             return;
         }
 
-        if (!canUseFreeTool()) return;
+        if (!(await canUseFreeTool())) return;
 
         const type = typeSelect.value;
         const name = file.name.toLowerCase();

@@ -125,6 +125,43 @@ if (process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET) {
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, paymentConfigured: Boolean(razorpay) }));
 
+app.get('/api/subscription', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      authenticated: false,
+      active: false
+    });
+  }
+
+  try {
+    const result = await db.query(
+      `SELECT package_key, started_at, expires_at
+       FROM subscriptions
+       WHERE user_id = $1
+         AND status = 'active'
+         AND expires_at > NOW()
+       ORDER BY expires_at DESC
+       LIMIT 1`,
+      [req.session.userId]
+    );
+
+    const subscription = result.rows[0] || null;
+
+    return res.json({
+      authenticated: true,
+      active: Boolean(subscription),
+      subscription
+    });
+
+  } catch (error) {
+    console.error('Subscription check failed:', error.message);
+
+    return res.status(500).json({
+      error: 'Could not check subscription.'
+    });
+  }
+});
+
 /* ADMIN AUTHENTICATION */
 
 // Protect admin-only API routes
@@ -687,25 +724,29 @@ app.post('/api/create-order', async (req, res) => {
     });
   }
 
-  const { packageKey, customerName, customerEmail } = req.body || {};
+  
+  const { packageKey } = req.body || {};
 
   try {
-    let loggedInUser = null;
-
-    if (req.session.userId) {
-      const userResult = await db.query(
-        'SELECT id, name, email FROM users WHERE id = $1',
-        [req.session.userId]
-      );
-
-      loggedInUser = userResult.rows[0] || null;
-
-      if (!loggedInUser) {
-        return res.status(401).json({
-          error: 'Please log in again.'
-        });
-      }
+    if (!req.session.userId) {
+      return res.status(401).json({
+        error: 'Please log in or register before purchasing a package.'
+      });
     }
+
+    const userResult = await db.query(
+      'SELECT id, name, email FROM users WHERE id = $1',
+      [req.session.userId]
+    );
+
+    const loggedInUser = userResult.rows[0] || null;
+
+    if (!loggedInUser) {
+      return res.status(401).json({
+        error: 'Please log in again.'
+      });
+    }
+
 
     const selected = packages[packageKey];
 
@@ -715,45 +756,16 @@ app.post('/api/create-order', async (req, res) => {
       });
     }
 
-    if (
-      !loggedInUser &&
-      (
-        typeof customerName !== 'string' ||
-        !customerName.trim() ||
-        customerName.length > 100
-      )
-    ) {
-      return res.status(400).json({
-        error: 'A valid customer name is required.'
-      });
-    }
-
-    if (
-      !loggedInUser &&
-      (
-        typeof customerEmail !== 'string' ||
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
-        customerEmail.length > 160
-      )
-    ) {
-      return res.status(400).json({
-        error: 'A valid customer email is required.'
-      });
-    }
-
+    
     const order = await razorpay.orders.create({
       amount: selected.amount,
       currency: 'INR',
       receipt: `sd_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`,
-      notes: {
-        packageKey,
-        customerName: loggedInUser
-          ? loggedInUser.name
-          : customerName.trim(),
-        customerEmail: loggedInUser
-          ? loggedInUser.email
-          : customerEmail.trim()
-      }
+     notes: {
+  packageKey,
+  customerName: loggedInUser.name,
+  customerEmail: loggedInUser.email
+}
     });
 
     await db.query(
@@ -1021,6 +1033,13 @@ ${details}
 });
 
 app.post('/api/verify-payment', async (req, res) => {
+  if (!req.session.userId) {
+    return res.status(401).json({
+      verified: false,
+      error: 'Please log in before verifying your payment.'
+    });
+  }
+
   if (!process.env.RAZORPAY_KEY_SECRET) {
     return res.status(503).json({
       verified: false,
@@ -1046,7 +1065,7 @@ app.post('/api/verify-payment', async (req, res) => {
     });
   }
 
-  const selected = packages[packageKey];
+  
 
   if (!selected) {
     return res.status(400).json({
@@ -1062,7 +1081,7 @@ app.post('/api/verify-payment', async (req, res) => {
 
   const expectedBuffer = Buffer.from(expected, 'hex');
   const receivedBuffer = Buffer.from(signature, 'hex');
-
+const selected = packages[packageKey];
   if (
     expectedBuffer.length !== receivedBuffer.length ||
     !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)
@@ -1123,23 +1142,70 @@ app.post('/api/verify-payment', async (req, res) => {
     }
 
     if (
-      localPayment.user_id !== null &&
-      Number(localPayment.user_id) !== Number(req.session.userId)
-    ) {
+  !localPayment.user_id ||
+  Number(localPayment.user_id) !== Number(req.session.userId)
+)
+{
       return res.status(403).json({
         verified: false,
         error: 'This payment belongs to another customer account.'
       });
     }
 
-    await db.query(
-      `UPDATE payments
-       SET razorpay_payment_id = $1,
-           status = 'captured',
-           verified = true
-       WHERE id = $2`,
-      [payment.id, localPayment.id]
-    );
+    
+    const client = await db.connect();
+
+    try {
+      await client.query('BEGIN');
+
+      // Lock the payment record to prevent duplicate processing.
+      const lockedResult = await client.query(
+        `SELECT id, user_id, package_key
+         FROM payments
+         WHERE id = $1
+         FOR UPDATE`,
+        [localPayment.id]
+      );
+
+      const lockedPayment = lockedResult.rows[0];
+
+      if (
+        !lockedPayment ||
+        Number(lockedPayment.user_id) !== Number(req.session.userId) ||
+        lockedPayment.package_key !== packageKey
+      ) {
+        throw new Error('Payment record validation failed.');
+      }
+
+      await client.query(
+        `UPDATE payments
+         SET razorpay_payment_id = $1,
+             status = 'captured',
+             verified = true
+         WHERE id = $2`,
+        [payment.id, lockedPayment.id]
+      );
+
+      // Create a 30-day subscription only once per payment.
+      await client.query(
+        `INSERT INTO subscriptions
+          (user_id, package_key, amount, status,
+           razorpay_payment_id, started_at, expires_at)
+         VALUES
+          ($1, $2, $3, 'active', $4, NOW(), NOW() + INTERVAL '30 days')
+         ON CONFLICT (razorpay_payment_id) DO NOTHING`,
+        [req.session.userId, packageKey, selected.amount, payment.id]
+      );
+
+      await client.query('COMMIT');
+
+    } catch (transactionError) {
+      await client.query('ROLLBACK');
+      throw transactionError;
+    } finally {
+      client.release();
+    }
+
 
     return res.json({
       verified: true,
@@ -1158,7 +1224,7 @@ app.post('/api/verify-payment', async (req, res) => {
 
     return res.status(502).json({
       verified: false,
-      error: 'Could not confirm payment with Razorpay.'
+error: 'Could not confirm payment with Razorpay.'
     });
   }
 });
