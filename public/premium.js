@@ -121,10 +121,12 @@ const API = 'https://smart-document-hub-w9j5.onrender.com/api';
     showStatus(`Preparing ${selected.name} checkout...`);
 
     try {
-
-      
-      
-      
+  // Create payment order on the backend
+  const order = await postJSON('/create-order', {
+    packageKey: packageKey,
+    customerName: name,
+    customerEmail: email
+  });
       // Validate order details
       if (
         !order.keyId ||
