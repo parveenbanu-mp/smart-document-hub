@@ -3,6 +3,25 @@
 const API_URL = 'https://smart-document-hub-w9j5.onrender.com/api';
 
 let hasActiveSubscription = false;
+
+const FREE_TOOL_LIMIT = 3;
+const FREE_USAGE_KEY = 'smartDocumentFreeUses';
+
+function getFreeToolUses() {
+    return Number(localStorage.getItem(FREE_USAGE_KEY) || 0);
+}
+
+function recordFreeToolUse() {
+    if (hasActiveSubscription) return;
+
+    const currentUses = getFreeToolUses();
+
+    localStorage.setItem(
+        FREE_USAGE_KEY,
+        String(currentUses + 1)
+    );
+}
+
 async function checkSubscriptionStatus() {
     try {
         const response = await fetch(`${API_URL}/subscription`, {
