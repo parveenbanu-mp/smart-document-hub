@@ -749,7 +749,6 @@ const response = await fetch('https://smart-document-hub-w9j5.onrender.com/api/m
                 const blob = await window.docx.Packer.toBlob(wordDocument);
 
                 downloadBlob(blob, file.name.replace(/\.pdf$/i, '') + '.docx');
-                pdf.save(file.name.replace(/\.docx$/i, '') + '.pdf');
             }
 
             // WORD TO PDF
