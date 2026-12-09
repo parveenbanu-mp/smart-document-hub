@@ -1,0 +1,8 @@
+
+User-agent: *
+Allow: /
+
+Disallow: /admin.html
+Disallow: /account.html
+
+Sitemap: https://smart-document-hub-w9j5.onrender.com/sitemap.xml
