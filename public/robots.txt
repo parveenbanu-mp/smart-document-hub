@@ -1,3 +1,8 @@
+User-agent: Google-InspectionTool
+Allow: /
+
+Disallow: /admin.html
+Disallow: /account.html
 
 User-agent: *
 Allow: /
